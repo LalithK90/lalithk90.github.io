@@ -91,6 +91,11 @@
             margin-bottom: 0.25rem;
         }
 
+        .education-item .institution a {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .experience-item .date,
         .education-item .date {
             color: var(--secondary-color);
@@ -113,6 +118,29 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 1rem;
+        }
+
+        .research-interest-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.75rem 1.25rem;
+            margin: 0;
+        }
+
+        .research-interest-list div {
+            border-left: 2px solid var(--secondary-color);
+            padding-left: 0.75rem;
+            page-break-inside: avoid;
+        }
+
+        .research-interest-list dt {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .research-interest-list dd {
+            color: #555;
+            margin: 0.2rem 0 0;
         }
 
         .skill-category h4 {
@@ -396,11 +424,20 @@
         <!-- Research Interests -->
         <section>
             <h2 class="section-title">Research Interests</h2>
-            <ul>
-                <li>Medical Image Analysis & Computer-aided diagnosis systems</li>
-                <li>AI & Deep Learning Applications in Healthcare</li>
-                <li>Agricultural Software Systems & Crop disease detection</li>
-            </ul>
+            <dl class="research-interest-list">
+                <div>
+                    <dt>Medical Image Analysis</dt>
+                    <dd>Computer-aided diagnosis systems</dd>
+                </div>
+                <div>
+                    <dt>AI & Deep Learning</dt>
+                    <dd>Applications in healthcare</dd>
+                </div>
+                <div>
+                    <dt>Agricultural Software Systems</dt>
+                    <dd>Crop disease detection</dd>
+                </div>
+            </dl>
             <p><strong>Academic Profiles:</strong> Google Scholar | ResearchGate | ORCID (0009-0007-3364-7811)</p>
         </section>
     </div>

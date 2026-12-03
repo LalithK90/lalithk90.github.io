@@ -18,13 +18,15 @@
     });
 
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hoverPreference = window.matchMedia('(hover: hover)');
     const pixelsPerSecond = 20;
     const intervalMilliseconds = 20;
     const pixelsPerTick = pixelsPerSecond * intervalMilliseconds / 1000;
     let loopDistance = 0;
     let isRunning = !motionPreference.matches;
-    let pointerIsDown = false;
+    let resumeAfterPointer = false;
     let pointerActivatingToggle = false;
+    let toggleHasKeyboardFocus = false;
 
     const updateToggle = () => {
         const action = isRunning ? 'Pause' : 'Resume';
@@ -49,7 +51,7 @@
     };
 
     const advance = () => {
-        const isInteracting = container.matches(':hover') || container.contains(document.activeElement) || pointerIsDown;
+        const isInteracting = (hoverPreference.matches && container.matches(':hover')) || container.contains(document.activeElement) || toggleHasKeyboardFocus;
         if (isRunning && !isInteracting && document.visibilityState === 'visible' && loopDistance > 0) {
             container.scrollLeft += pixelsPerTick;
             wrapAtLoopBoundary();
@@ -58,22 +60,44 @@
 
     toggle.addEventListener('click', () => {
         pointerActivatingToggle = false;
+        toggleHasKeyboardFocus = false;
         isRunning = !isRunning;
         updateToggle();
     });
-    toggle.addEventListener('pointerdown', () => { pointerActivatingToggle = true; });
+    toggle.addEventListener('pointerdown', () => {
+        pointerActivatingToggle = true;
+        toggleHasKeyboardFocus = false;
+    });
     toggle.addEventListener('focus', () => {
+        toggleHasKeyboardFocus = !pointerActivatingToggle;
         if (isRunning && !pointerActivatingToggle) {
             isRunning = false;
             updateToggle();
         }
     });
-    container.addEventListener('pointerdown', () => { pointerIsDown = true; });
-    window.addEventListener('pointerup', () => {
-        pointerIsDown = false;
-        pointerActivatingToggle = false;
+    toggle.addEventListener('blur', () => { toggleHasKeyboardFocus = false; });
+    container.addEventListener('pointerdown', () => {
+        resumeAfterPointer = isRunning;
+        if (isRunning) {
+            isRunning = false;
+            updateToggle();
+        }
     });
-    window.addEventListener('pointercancel', () => { pointerIsDown = false; });
+    window.addEventListener('pointerup', () => {
+        pointerActivatingToggle = false;
+        if (resumeAfterPointer && !motionPreference.matches) {
+            isRunning = true;
+            updateToggle();
+        }
+        resumeAfterPointer = false;
+    });
+    window.addEventListener('pointercancel', () => {
+        if (resumeAfterPointer && !motionPreference.matches) {
+            isRunning = true;
+            updateToggle();
+        }
+        resumeAfterPointer = false;
+    });
     container.addEventListener('scroll', wrapAtLoopBoundary, { passive: true });
     window.addEventListener('resize', measureLoop);
     motionPreference.addEventListener('change', event => {
