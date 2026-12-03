@@ -1083,6 +1083,10 @@ nav .nav-link.active::after {
   padding: 0.5rem 0.5rem 1.5rem;
 }
 
+.projects-scroll.is-auto-scrolling {
+  scroll-snap-type: none;
+}
+
 .projects-scroll .project-card {
   flex: 0 0 auto;
   width: 320px;
